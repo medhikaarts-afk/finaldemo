@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Inventory Requests</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+
+        :root {
+            --primary: #1A6B8A;
+            --primary-light: #2196B8;
+            --success: #1D9E75;
+            --success-bg: #f0fdf4;
+            --warning: #F59E0B;
+            --warning-bg: #fffbeb;
+            --danger: #E53E3E;
+            --danger-bg: #fff5f5;
+            --text-main: #1a202c;
+            --text-muted: #718096;
+            --bg-body: #f8fafc;
+            --bg-card: #ffffff;
+            --border: #e2e8f0;
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg-body);
+            color: var(--text-main);
+            padding: 40px;
+            margin: 0;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            color: var(--primary);
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            padding: 24px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 800px;
+        }
+
+        th, td {
+            padding: 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 0.5px;
+        }
+
+        .badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .badge-pending { background: var(--warning-bg); color: var(--warning); }
+        .badge-fulfilled { background: var(--success-bg); color: var(--success); }
+        .badge-rejected { background: var(--danger-bg); color: var(--danger); }
+        
+        .badge-urgency-High { background: var(--danger-bg); color: var(--danger); }
+        .badge-urgency-Normal { background: var(--bg-body); color: var(--text-muted); }
+
+        .btn {
+            padding: 8px 16px;
+            border-radius: var(--radius-md);
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            transition: 0.2s;
+            margin-right: 8px;
+        }
+
+        .btn-success { background: var(--success); color: white; }
+        .btn-success:hover { background: #168a65; }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-danger:hover { background: #c53030; }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-muted);
+        }
+        
+        .nav-link {
+            text-decoration: none;
+            color: var(--text-muted);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .nav-link:hover { color: var(--primary); }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>Inventory Requests</h1>
+        <a href="medhika-complete-module.html" class="nav-link">← Back to Dashboard</a>
+    </div>
+
+    <div class="card">
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Staff Name</th>
+                    <th>Item</th>
+                    <th>Quantity</th>
+                    <th>Station</th>
+                    <th>Urgency</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="requestsTableBody">
+                <tr><td colspan="8" class="empty-state">Loading requests...</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3000/api/inventory-requests';
+
+        async function fetchRequests() {
+            try {
+                const response = await fetch(API_URL);
+                if (!response.ok) throw new Error('Failed to fetch requests');
+                const requests = await response.json();
+                renderRequests(requests);
+            } catch (error) {
+                console.error(error);
+                document.getElementById('requestsTableBody').innerHTML = `<tr><td colspan="8" class="empty-state" style="color:var(--danger)">Error loading requests. Please check if the Staff server is running.</td></tr>`;
+            }
+        }
+
+        function renderRequests(requests) {
+            const tbody = document.getElementById('requestsTableBody');
+            
+            if (requests.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" class="empty-state">No inventory requests found.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = requests.map(req => {
+                const date = new Date(req.createdAt).toLocaleString();
+                
+                let actionsHtml = '-';
+                if (req.status === 'pending') {
+                    actionsHtml = `
+                        <button class="btn btn-success" onclick="updateStatus('${req._id}', 'fulfilled')">Fulfill</button>
+                        <button class="btn btn-danger" onclick="updateStatus('${req._id}', 'rejected')">Reject</button>
+                    `;
+                }
+
+                return `
+                    <tr>
+                        <td style="font-size:13px; color:var(--text-muted)">${date}</td>
+                        <td style="font-weight:600">${req.staffName}</td>
+                        <td style="font-weight:600; color:var(--primary)">${req.item}</td>
+                        <td>${req.quantity}</td>
+                        <td>${req.station}</td>
+                        <td><span class="badge badge-urgency-${req.urgency}">${req.urgency}</span></td>
+                        <td><span class="badge badge-${req.status}">${req.status.charAt(0).toUpperCase() + req.status.slice(1)}</span></td>
+                        <td>${actionsHtml}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        async function updateStatus(id, newStatus) {
+            if (!confirm(`Are you sure you want to mark this request as ${newStatus}?`)) return;
+            
+            try {
+                const response = await fetch(`${API_URL}/${id}/status`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status: newStatus })
+                });
+                
+                if (!response.ok) throw new Error('Failed to update status');
+                
+                fetchRequests(); // Reload data
+            } catch (error) {
+                console.error(error);
+                alert('Error updating status. Please try again.');
+            }
+        }
+
+        // Initial load
+        fetchRequests();
+        
+        // Auto refresh every 30 seconds
+        setInterval(fetchRequests, 30000);
+    </script>
+</body>
+</html>

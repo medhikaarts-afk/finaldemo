@@ -1,0 +1,12 @@
+{
+  "enabled": true,
+  "title": "Nail_Arts",
+  "subtitle": "look pretty",
+  "description": "enjoy long nails",
+  "discount": "50% OFF",
+  "discountLabel": "Show this bill to claim",
+  "imageEnabled": true,
+  "originalImageUrl": "http://127.0.0.1:5000/uploads/marketing_1783758153947.jpeg",
+  "imageUrl": "http://127.0.0.1:5000/uploads/marketing_composite_1783758154018.jpeg",
+  "branch": "Main Branch"
+}

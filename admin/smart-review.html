@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>How was your visit? - Srijes Salon</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap');
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: #f8fafc;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            background: #ffffff;
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+            box-sizing: border-box;
+        }
+        .logo {
+            font-size: 28px;
+            font-weight: 800;
+            color: #1A6B8A;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        h1 {
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 8px;
+            margin-top: 0;
+        }
+        p {
+            color: #64748b;
+            font-size: 15px;
+            line-height: 1.6;
+            margin-bottom: 32px;
+        }
+        .stars {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 32px;
+        }
+        .star {
+            cursor: pointer;
+            width: 48px;
+            height: 48px;
+            color: #cbd5e1;
+            transition: 0.2s;
+        }
+        .star:hover, .star.active {
+            color: #f59e0b;
+            transform: scale(1.1);
+        }
+        .feedback-section {
+            display: none;
+            text-align: left;
+            animation: fadeIn 0.4s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        textarea {
+            width: 100%;
+            padding: 16px;
+            border-radius: 12px;
+            border: 2px solid #e2e8f0;
+            font-family: inherit;
+            font-size: 14px;
+            margin-bottom: 16px;
+            box-sizing: border-box;
+            resize: vertical;
+            min-height: 120px;
+            transition: 0.2s;
+        }
+        textarea:focus {
+            outline: none;
+            border-color: #1A6B8A;
+        }
+        button {
+            width: 100%;
+            padding: 16px;
+            border-radius: 12px;
+            border: none;
+            background: #1A6B8A;
+            color: white;
+            font-weight: 700;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        button:hover {
+            background: #145672;
+            transform: translateY(-2px);
+        }
+        .loader {
+            display: none;
+            margin: 20px auto;
+            border: 4px solid #f3f3f3;
+            border-radius: 50%;
+            border-top: 4px solid #1A6B8A;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .success-msg {
+            display: none;
+            color: #10b981;
+            font-weight: 600;
+            font-size: 18px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"></path><path d="M2 17l10 5 10-5"></path><path d="M2 12l10 5 10-5"></path></svg>
+            Srijes Salon
+        </div>
+        
+        <div id="main-content">
+            <h1 id="greeting">How was your visit?</h1>
+            <p>We'd love to hear about your experience. Please tap a star to rate us.</p>
+            
+            <div class="stars" id="star-container">
+                <svg class="star" data-rating="1" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                <svg class="star" data-rating="2" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                <svg class="star" data-rating="3" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                <svg class="star" data-rating="4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                <svg class="star" data-rating="5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            </div>
+            
+            <div class="feedback-section" id="feedback-section">
+                <p style="color: #ef4444; font-weight: 600; margin-bottom: 8px;">We're sorry we didn't meet your expectations.</p>
+                <p style="margin-bottom: 16px;">Please let us know how we can improve so we can make it right next time.</p>
+                <textarea id="feedback-text" placeholder="Tell us what went wrong..."></textarea>
+                <button onclick="submitFeedback()">Send Feedback</button>
+            </div>
+        </div>
+
+        <div class="loader" id="loader"></div>
+        <div class="success-msg" id="success-msg">
+            <svg width="48" height="48" style="margin-bottom: 16px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+            <br>
+            Thank you! Your feedback has been received.
+        </div>
+    </div>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const clientName = urlParams.get('client');
+        const clientId = urlParams.get('id');
+        let selectedRating = 0;
+
+        if (clientName) {
+            document.getElementById('greeting').innerText = `Hi ${clientName}, how was your visit?`;
+        }
+
+        const stars = document.querySelectorAll('.star');
+        stars.forEach(star => {
+            star.addEventListener('click', (e) => {
+                if(selectedRating > 0 && selectedRating >= 4) return; // already clicked good
+                selectedRating = parseInt(e.currentTarget.getAttribute('data-rating'));
+                
+                // Update UI
+                stars.forEach(s => {
+                    if (parseInt(s.getAttribute('data-rating')) <= selectedRating) {
+                        s.classList.add('active');
+                    } else {
+                        s.classList.remove('active');
+                    }
+                });
+
+                if (selectedRating >= 4) {
+                    redirectToGoogle();
+                } else {
+                    document.getElementById('feedback-section').style.display = 'block';
+                }
+            });
+        });
+
+        async function redirectToGoogle() {
+            document.getElementById('main-content').style.display = 'none';
+            document.getElementById('loader').style.display = 'block';
+            
+            try {
+                const res = await fetch('/api/review-link');
+                const data = await res.json();
+                
+                if (data.link) {
+                    window.location.href = data.link;
+                } else {
+                    showSuccess(); // fallback
+                }
+            } catch (e) {
+                showSuccess();
+            }
+        }
+
+        async function submitFeedback() {
+            const text = document.getElementById('feedback-text').value;
+            if (!text.trim()) {
+                alert("Please enter some feedback before submitting.");
+                return;
+            }
+
+            document.getElementById('main-content').style.display = 'none';
+            document.getElementById('loader').style.display = 'block';
+
+            try {
+                await fetch('/api/submit-feedback', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        clientName: clientName || 'Unknown',
+                        clientId: clientId,
+                        rating: selectedRating,
+                        feedback: text,
+                        date: new Date().toISOString()
+                    })
+                });
+                showSuccess();
+            } catch (e) {
+                showSuccess(); // Show success anyway so client isn't stuck
+            }
+        }
+
+        function showSuccess() {
+            document.getElementById('loader').style.display = 'none';
+            document.getElementById('main-content').style.display = 'none';
+            document.getElementById('success-msg').style.display = 'block';
+        }
+    </script>
+</body>
+</html>

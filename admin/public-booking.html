@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Your Appointment | Srijes</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #000000;
+            --bg-color: #fcfcfc;
+            --surface: #ffffff;
+            --text-main: #111827;
+            --text-muted: #6b7280;
+            --border: #e5e7eb;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Outfit', sans-serif; }
+        body { background: var(--bg-color); color: var(--text-main); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+        
+        .booking-container { background: var(--surface); max-width: 500px; width: 100%; border-radius: 24px; padding: 40px; box-shadow: 0 20px 40px rgba(0,0,0,0.05); border: 1px solid var(--border); }
+        .header { text-align: center; margin-bottom: 32px; }
+        .header h1 { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+        .header p { color: var(--text-muted); font-size: 15px; }
+        
+        .step { display: none; animation: slideIn 0.3s ease-out; }
+        .step.active { display: block; }
+        @keyframes slideIn { from { opacity: 0; transform: translateX(10px); } to { opacity: 1; transform: translateX(0); } }
+        
+        .form-group { margin-bottom: 24px; }
+        .form-group label { display: block; margin-bottom: 8px; font-size: 14px; font-weight: 600; }
+        .form-input { width: 100%; padding: 16px; border: 1.5px solid var(--border); border-radius: 12px; font-size: 15px; outline: none; transition: all 0.2s; background: #fafafa; }
+        .form-input:focus { border-color: var(--primary); background: #fff; }
+        
+        .btn { width: 100%; padding: 16px; background: var(--primary); color: white; border: none; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; transition: transform 0.1s; }
+        .btn:active { transform: scale(0.98); }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-secondary { background: #f3f4f6; color: var(--text-main); margin-top: 12px; }
+        
+        .service-list { display: flex; flex-direction: column; gap: 12px; max-height: 300px; overflow-y: auto; }
+        .service-item { display: flex; justify-content: space-between; align-items: center; padding: 16px; border: 1.5px solid var(--border); border-radius: 12px; cursor: pointer; transition: all 0.2s; }
+        .service-item:hover { border-color: #9ca3af; }
+        .service-item.selected { border-color: var(--primary); background: #f9fafb; box-shadow: inset 0 0 0 1px var(--primary); }
+        .service-name { font-weight: 600; }
+        .service-price { color: var(--text-muted); font-size: 14px; }
+        
+        .success-screen { text-align: center; }
+        .success-icon { width: 64px; height: 64px; background: #d1fae5; color: #059669; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 24px auto; font-size: 32px; }
+    </style>
+</head>
+<body>
+
+    <div class="booking-container">
+        <!-- Step 1: Select Service -->
+        <div id="step-1" class="step active">
+            <div class="header">
+                <h1>Book an Appointment</h1>
+                <p>Select a service to get started</p>
+            </div>
+            <div class="service-list" id="services-container">
+                <div style="text-align:center; padding: 20px;">Loading services...</div>
+            </div>
+            <div style="margin-top: 24px;">
+                <button class="btn" onclick="nextStep(2)" id="btn-next-1" disabled>Continue</button>
+            </div>
+        </div>
+
+        <!-- Step 2: Date & Details -->
+        <div id="step-2" class="step">
+            <div class="header">
+                <h1>Your Details</h1>
+                <p>When would you like to come in?</p>
+            </div>
+            <div class="form-group">
+                <label>Preferred Date</label>
+                <input type="date" id="book-date" class="form-input">
+            </div>
+            <div class="form-group">
+                <label>Preferred Time</label>
+                <input type="time" id="book-time" class="form-input">
+            </div>
+            <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" id="book-name" class="form-input" placeholder="e.g. Jane Doe">
+            </div>
+            <div class="form-group">
+                <label>Phone Number (WhatsApp)</label>
+                <input type="tel" id="book-phone" class="form-input" placeholder="e.g. 9876543210">
+            </div>
+            
+            <button class="btn" onclick="submitBooking()" id="btn-submit">Request Appointment</button>
+            <button class="btn btn-secondary" onclick="nextStep(1)">Back</button>
+            
+            <div style="text-align: center; margin-top: 24px;">
+                <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 8px;">No slots available?</p>
+                <a href="#" style="color: var(--primary); font-size: 14px; font-weight: 600; text-decoration: none;" onclick="submitWaitlist()">Join our Waitlist instead</a>
+            </div>
+        </div>
+
+        <!-- Step 3: Success -->
+        <div id="step-3" class="step success-screen">
+            <div class="success-icon">✓</div>
+            <h1>Request Sent!</h1>
+            <p style="color: var(--text-muted); margin-top: 12px; line-height: 1.6;" id="success-msg">
+                Your booking request has been securely sent to our reception desk. We will confirm your slot shortly via WhatsApp!
+            </p>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = window.location.origin.includes('5500') || window.location.origin.includes('5000') 
+            ? 'http://127.0.0.1:5000/api' 
+            : `${window.location.origin}/api`;
+
+        let selectedService = null;
+
+        async function loadServices() {
+            try {
+                const res = await fetch(`${API_URL}/services`);
+                const services = await res.json();
+                const container = document.getElementById('services-container');
+                container.innerHTML = '';
+                
+                services.forEach(svc => {
+                    const el = document.createElement('div');
+                    el.className = 'service-item';
+                    el.innerHTML = `
+                        <div class="service-name">${svc.name}</div>
+                        <div class="service-price">₹${svc.price}</div>
+                    `;
+                    el.onclick = () => {
+                        document.querySelectorAll('.service-item').forEach(i => i.classList.remove('selected'));
+                        el.classList.add('selected');
+                        selectedService = svc;
+                        document.getElementById('btn-next-1').disabled = false;
+                    };
+                    container.appendChild(el);
+                });
+            } catch (e) {
+                document.getElementById('services-container').innerHTML = '<div style="text-align:center;color:red;">Failed to load services.</div>';
+            }
+        }
+
+        function nextStep(step) {
+            document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+            document.getElementById('step-' + step).classList.add('active');
+        }
+
+        async function submitBooking() {
+            const date = document.getElementById('book-date').value;
+            const time = document.getElementById('book-time').value;
+            const name = document.getElementById('book-name').value;
+            const phone = document.getElementById('book-phone').value;
+
+            if(!date || !time || !name || !phone) {
+                alert('Please fill out all fields.');
+                return;
+            }
+
+            const btn = document.getElementById('btn-submit');
+            btn.innerText = 'Sending...';
+            btn.disabled = true;
+
+            const bookingData = {
+                id: 'wb-' + Date.now(),
+                clientName: name,
+                clientPhone: phone,
+                date: date,
+                time: time,
+                services: [selectedService.name],
+                total: selectedService.price,
+                status: 'Pending',
+                source: 'Online Booking Portal'
+            };
+
+            try {
+                const res = await fetch(`${API_URL}/bookings`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(bookingData)
+                });
+                if(res.ok) {
+                    nextStep(3);
+                } else {
+                    alert('Failed to submit booking. Please try again.');
+                    btn.innerText = 'Request Appointment';
+                    btn.disabled = false;
+                }
+            } catch(e) {
+                alert('Connection error.');
+                btn.innerText = 'Request Appointment';
+                btn.disabled = false;
+            }
+        }
+
+        async function submitWaitlist() {
+            const name = document.getElementById('book-name').value;
+            const phone = document.getElementById('book-phone').value;
+            
+            if(!name || !phone) {
+                alert('Please enter your name and phone number to join the waitlist.');
+                return;
+            }
+
+            const payload = {
+                clientName: name,
+                clientPhone: phone,
+                serviceRequested: selectedService ? selectedService.name : 'Any Service',
+            };
+
+            try {
+                const res = await fetch(`${API_URL}/waitlist`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(payload)
+                });
+                if(res.ok) {
+                    document.getElementById('success-msg').innerText = "You've been added to the waitlist! We'll text you the moment a slot opens up.";
+                    nextStep(3);
+                }
+            } catch(e) {
+                alert('Connection error joining waitlist.');
+            }
+        }
+
+        // Init
+        document.getElementById('book-date').min = new Date().toISOString().split('T')[0];
+        loadServices();
+    </script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "Srijes Dashboard",
+  "short_name": "Medhika",
+  "description": "Salon Management Dashboard",
+  "start_url": "./medhika-complete-module.html",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#1A6B8A",
+  "icons": [
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
